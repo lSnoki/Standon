@@ -3,10 +3,6 @@ import { initDatabase } from '../db.js';
 
 const PORT = 3000;
 
-export function verify(req) {
-    
-}
-
 async function start() {
   try {
     await initDatabase();
