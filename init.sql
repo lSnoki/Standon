@@ -106,10 +106,10 @@ CREATE TABLE IF NOT EXISTS save_spaces (
   CONSTRAINT fk_save_spaces_space FOREIGN KEY (space_id) REFERENCES spaces(id) ON DELETE CASCADE
 );
 
--- mdp = Password123!
+-- mdp = AdminStandon2026! et ExposantStandon2026!
 INSERT IGNORE INTO account (id, email, password_hash, role) VALUES
-  (1, 'admin@standon.local', '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'admin'),
-  (2, 'exposant@standon.local', '$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'user');
+  (1,'admin@standon.local','$2b$12$SsCv1F1gWGvQKGFdeXBLmuZ.voAYwAMcQfgH/HK6U65poujOd55OC','admin'),
+  (2,'exposant@standon.local','$2b$12$vtEZ9vQXA6nq5FuO2link.fHZ5X/.sEccN6ZvqsLURG6cAy15.326','user');
 
 INSERT IGNORE INTO models (id, uploaded_by, name, category, file_url, default_scale) VALUES
   (1, 1, 'Salle Principale Palais', 'venue', '/models/venue_hall.glb', 1.00),
@@ -120,8 +120,7 @@ INSERT IGNORE INTO models (id, uploaded_by, name, category, file_url, default_sc
 INSERT IGNORE INTO event
   (id, name, venue_model_id, starts_at, ends_at, stand_deadline_at, max_width, max_depth, max_height, space_gap, separation_mode, is_hidden)
 VALUES
-  (1, 'Otakuthon - Hall Exposants', 1, '2027-08-06 09:00:00', '2027-08-08 18:00:00', '2027-07-01 23:59:59', 12.0, 12.0, 4.5, 0.0, 'aisle', 0),
-  (2, 'Salon Brouillon Caché', NULL, '2027-09-10 10:00:00', '2027-09-12 17:00:00', '2027-08-15 23:59:59', 8.0, 8.0, 3.8, 0.5, 'buffer', 1);
+  (1, 'event - Hall Exposants', 1, '2027-08-06 09:00:00', '2027-08-08 18:00:00', '2027-07-01 23:59:59', 12.0, 12.0, 4.5, 0.0, 'aisle', 0);
 
 INSERT IGNORE INTO spaces
   (id, event_id, code, kind, pos_x, pos_y, pos_z, width, depth, height, price_cents, status)

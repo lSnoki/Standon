@@ -153,6 +153,51 @@ router.post("/panier/espaces/:id/acheter", verifierJeton, async (req, res) => {
     }
 });
 
+router.get("/stands", verifierJeton, async (req, res) => {
+    try {
+        const [stands] = await pool.query(
+            "SELECT id, title, layout_json, validation_errors_json, is_valid, is_public, updated_at " +
+            "FROM saves WHERE account_id = ? ORDER BY updated_at DESC, id DESC",
+            [req.utilisateur.id]
+        );
+
+        if (stands.length === 0) return res.json([]);
+
+        const placeholders = stands.map(() => "?").join(",");
+        const ids = stands.map((stand) => stand.id);
+        const [spaces] = await pool.query(
+            "SELECT ss.save_id, s.id, s.event_id, s.code, s.width, s.depth " +
+            "FROM save_spaces ss JOIN spaces s ON s.id = ss.space_id " +
+            `WHERE ss.save_id IN (${placeholders}) ORDER BY s.id`,
+            ids
+        );
+
+        const spacesByStand = new Map();
+        for (const space of spaces) {
+            if (!spacesByStand.has(space.save_id)) spacesByStand.set(space.save_id, []);
+            spacesByStand.get(space.save_id).push({
+                id: space.id,
+                event_id: space.event_id,
+                code: space.code,
+                width: Number(space.width),
+                depth: Number(space.depth),
+            });
+        }
+
+        res.json(stands.map((stand) => {
+            const linkedSpaces = spacesByStand.get(stand.id) ?? [];
+            return {
+                ...stand,
+                space_ids: linkedSpaces.map((space) => space.id),
+                spaces: linkedSpaces,
+            };
+        }));
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ erreurs: ["Erreur interne du serveur"], champs: {} });
+    }
+});
+
 router.post("/stands", verifierJeton, async (req, res) => {
     try {
         const parsed = sauvegardeStandSchema.safeParse(req.body ?? {});
